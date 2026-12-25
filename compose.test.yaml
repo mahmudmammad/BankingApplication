@@ -1,0 +1,16 @@
+# Keep the temporary stack small enough to coexist with the monitored demo.
+x-test-jvm: &test-jvm
+  environment:
+    JAVA_TOOL_OPTIONS: "-Xms32m -Xmx160m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1"
+
+services:
+  auth-service: *test-jvm
+  account-service: *test-jvm
+  transaction-service: *test-jvm
+  customer-service: *test-jvm
+  notification-service: *test-jvm
+  audit-service: *test-jvm
+  api-gateway: *test-jvm
+  kafka:
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms128m -Xmx256m"

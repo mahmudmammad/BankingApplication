@@ -1,0 +1,72 @@
+@startuml banking-architecture
+!pragma layout smetana
+top to bottom direction
+skinparam backgroundColor #F5F7FB
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #132F49
+skinparam defaultFontSize 16
+skinparam titleFontSize 24
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam packageStyle rectangle
+skinparam ArrowColor #176098
+skinparam ArrowFontColor #193E60
+skinparam ArrowFontSize 13
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #176098
+skinparam databaseBackgroundColor #E1F1FA
+skinparam databaseBorderColor #176098
+skinparam queueBackgroundColor #EDE8FF
+skinparam queueBorderColor #7554BD
+skinparam nodesep 38
+skinparam ranksep 54
+skinparam dpi 180
+title Banking microservices
+
+actor "API client" as client
+component "API Gateway" as gateway
+component "Auth" as auth
+component "Customer" as customer
+component "Account" as account
+component "Transaction" as txn
+database "auth_db" as authDb
+database "customer_db" as customerDb
+database "account_db" as accountDb
+database "transaction_db" as txnDb
+queue "Apache Kafka" as kafka
+component "Audit" as audit
+component "Notification" as notification
+file "JSON archive" as archive
+database "H2 inbox" as inbox
+component "Mailpit" as mailpit
+
+client --> gateway : HTTP
+gateway --> auth
+gateway --> customer
+gateway --> account
+gateway --> txn
+gateway --> audit : Admin queries
+txn -left-> account
+account -left-> customer
+auth --> authDb
+customer --> customerDb
+account --> accountDb
+txn --> txnDb
+auth -[#7554BD,dashed]-> kafka : Audit
+customer -[#7554BD,dashed]-> kafka : Audit
+account -[#7554BD,dashed]-> kafka : Audit + postings
+kafka -[#7554BD,dashed]-> txn : Postings
+txn -[#7554BD,dashed]-> kafka : Completed
+kafka -[#7554BD,dashed]-> audit : Audit events
+kafka -[#7554BD,dashed]-> notification : Completed payments
+audit --> archive
+notification --> inbox
+notification --> mailpit : SMTP
+
+legend bottom
+  PostgreSQL per core service   |   Dashed links carry Kafka events
+  Optional observability   |   Actuator + OpenTelemetry
+  Prometheus (metrics)   |   Tempo (traces)   |   Loki (logs)   |   Grafana
+endlegend
+@enduml

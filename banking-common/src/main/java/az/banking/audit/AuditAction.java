@@ -1,0 +1,6 @@
+package az.banking.audit;
+
+public enum AuditAction {
+    REGISTER, LOGIN, CREATE_CUSTOMER, CREATE_ACCOUNT, FREEZE_ACCOUNT, UNFREEZE_ACCOUNT,
+    DEPOSIT, WITHDRAWAL, TRANSFER
+}
